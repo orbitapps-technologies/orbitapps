@@ -23,9 +23,9 @@ const mono = IBM_Plex_Mono({
   display: "swap",
 });
 
-const title = "OrbitApps Technologies — Building products that move the world forward";
+const title = "OrbitApps Technologies — Products in perfect orbit";
 const description =
-  "OrbitApps Technologies LLP is a product company in Bengaluru building consumer apps for Bharat. Explore the OrbitApps universe of products, starting with Lookzon.";
+  "OrbitApps Technologies LLP is a product company in Bengaluru building consumer apps for Bharat. Every product moves on its own orbit, starting with Lookzon.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.orbitappstechnologiesllp.com"),

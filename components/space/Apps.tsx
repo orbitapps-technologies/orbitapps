@@ -312,12 +312,12 @@ export function Apps() {
               </span>
             </h2>
             <p className="lead apps__lead" data-reveal data-delay="0.15">
-              {APPS.length} apps, each one a world in the OrbitApps universe, built and run by our own team. Scroll to visit each one.
+              Every product moves on its own orbit, designed, built and run end to end by our own team. Scroll to follow each one.
             </p>
           </header>
 
           <nav className={`apps__index ${dense ? "is-dense" : ""}`} aria-label="App worlds">
-            <span className="mono apps__index-label">Worlds in orbit</span>
+            <span className="mono apps__index-label">In orbit</span>
             <ol>
               {APPS.map((a, i) => (
                 <li key={a.id}>

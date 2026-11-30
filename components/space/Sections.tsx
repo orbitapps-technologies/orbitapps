@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { APPS, CONTACT, MODULES, SECTIONS } from "@/lib/space/data";
+import { CORE_COLORS } from "./scene/Lab";
+import { CONTACT, MODULES, SECTIONS } from "@/lib/space/data";
 import { goToSection, scrollToTarget } from "@/lib/space/engine";
 import { rt, useUI } from "@/lib/space/store";
 import { SITE } from "@/lib/site";
@@ -9,45 +10,18 @@ import { ease, from, onFrame, prefersReducedMotion } from "@/lib/space/tween";
 import { Arrow, Logo, useReveal } from "./ui";
 
 /* ------------------------------------------------------------------ */
-/* Build — the OrbitApps Lab: a ringed planet, one satellite per capability */
+/* Build — the core: the OrbitApps Sun with one orbit per capability     */
 /* ------------------------------------------------------------------ */
 
-/** Small orbit selector: dots ride an ellipse and the active one swings to the front. */
-function OrbitDial({ active }: { active: number }) {
-  const n = MODULES.length;
-  const dots = useRef<(HTMLButtonElement | null)[]>([]);
-  const rot = useRef(0);
-  useEffect(
-    () =>
-      onFrame((_, dt) => {
-        const goal = Math.max(active, 0);
-        rot.current += (goal - rot.current) * (1 - Math.exp(-6 * dt));
-        dots.current.forEach((el, i) => {
-          if (!el) return;
-          const a = Math.PI / 2 - ((i - rot.current) / n) * Math.PI * 2;
-          const x = 50 + Math.cos(a) * 44;
-          const y = 50 + Math.sin(a) * 30;
-          const depth = (Math.sin(a) + 1) / 2; // 1 = front
-          el.style.left = `${x}%`;
-          el.style.top = `${y}%`;
-          el.style.transform = `translate(-50%, -50%) scale(${(0.7 + depth * 0.45).toFixed(3)})`;
-          el.style.opacity = (0.35 + depth * 0.65).toFixed(3);
-          el.style.zIndex = String(Math.round(depth * 10));
-        });
-      }),
-    [active, n],
-  );
+/** One step per capability; the active one takes its orbit's colour. */
+function CoreSteps({ active }: { active: number }) {
   return (
-    <nav className="lab__dial" aria-label="Capabilities">
-      <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
-        <ellipse cx="50" cy="30" rx="44" ry="18" />
-        <circle cx="50" cy="30" r="3.2" className="lab__dial-core" />
-      </svg>
+    <nav className="lab__steps" aria-label="Capabilities">
       {MODULES.map((m, i) => (
         <button
           key={m.id}
-          ref={(el) => void (dots.current[i] = el)}
-          className={`lab__dot ${i === active ? "is-active" : ""}`}
+          className={`lab__step ${i === active ? "is-active" : ""} ${i < active ? "is-done" : ""}`}
+          style={{ "--cap": CORE_COLORS[i % CORE_COLORS.length] } as React.CSSProperties}
           onClick={() => scrollToTarget(`[data-service-panel="${i}"]`)}
           aria-current={i === active ? "true" : undefined}
         >
@@ -66,16 +40,19 @@ function LabFocus({ index }: { index: number }) {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
     const a = from(el.querySelectorAll(".lab__label"), { yPercent: 110 }, { duration: 1.1, ease: ease.expoOut });
-    const b = from(el.querySelectorAll("[data-lab-item]"), { y: 18, opacity: 0 }, { duration: 0.9, ease: ease.expoOut, stagger: 0.06, delay: 0.12 });
+    const dir = index % 2 === 0 ? -1 : 1;
+    const c = from(el.querySelectorAll(".lab__label-mask"), { x: dir * 80, opacity: 0 }, { duration: 1.1, ease: ease.expoOut });
+    const b = from(el.querySelectorAll("[data-lab-item]"), { x: dir * 30, opacity: 0 }, { duration: 0.9, ease: ease.expoOut, stagger: 0.06, delay: 0.12 });
     return () => {
       a.kill();
       b.kill();
+      c.kill();
     };
   }, [index]);
   return (
-    <div ref={ref} className="lab__focus">
+    <div ref={ref} className={`lab__focus ${index % 2 === 1 ? "is-right" : ""}`} style={{ "--cap": CORE_COLORS[index % CORE_COLORS.length] } as React.CSSProperties}>
       <p className="mono lab__count" data-lab-item>
-        <span>{String(index + 1).padStart(2, "0")}</span> / {String(MODULES.length).padStart(2, "0")} · {m.code}
+        <span>{String(index + 1).padStart(2, "0")}</span> / {String(MODULES.length).padStart(2, "0")}
       </p>
       <div className="lab__label-mask">
         <p className="display lab__label">{m.label}</p>
@@ -120,18 +97,18 @@ export function Services() {
             </p>
             <h2 id="services-title" className="display lab__heading" data-reveal="lines">
               <span className="line">
-                <span className="line__inner">Built in</span>
+                <span className="line__inner">Built on</span>
               </span>
               <span className="line lab__heading-offset">
-                <span className="line__inner">our orbit.</span>
+                <span className="line__inner">a strong core.</span>
               </span>
             </h2>
             <p className="lead lab__lead" data-reveal data-delay="0.15">
-              Each capability is a satellite around the OrbitApps Lab — grounded in something we have shipped. Scroll to dock with each one.
+              Every OrbitApps product draws on the same core strengths. Scroll to see each one light up.
             </p>
           </header>
           {active >= 0 && <LabFocus key={active} index={active} />}
-          <OrbitDial active={active} />
+          <CoreSteps active={active} />
         </div>
       </div>
       <div className="lab__track" aria-hidden="true">
@@ -159,7 +136,7 @@ export function Services() {
 const ABOUT_LINES = [
   { text: "One company.", dim: true },
   { text: "Multiple products.", dim: true },
-  { text: "One connected universe.", dim: false },
+  { text: "One connected system.", dim: false },
 ];
 
 /** Heading whose words light up one by one as it scrolls through the screen. */
@@ -248,8 +225,8 @@ export function About() {
           <ScrubTitle />
           <div className="about__text">
             <p className="lead" data-reveal>
-              OrbitApps Technologies is a product company in Bengaluru. We build, own and operate our apps — {APPS.map((a) => a.name).join(", ")} — and
-              every new product joins the same universe.
+              OrbitApps Technologies is a product company from Bengaluru. We build, own and run every app ourselves, and each new product joins the same
+              system, sharing one team, one standard and one core.
             </p>
             <p data-reveal data-delay="0.1">
               We are {SITE.description.charAt(0).toLowerCase()}
@@ -290,10 +267,10 @@ export function Careers() {
           </p>
           <h2 id="careers-title" className="display careers__title" data-reveal="lines">
             <span className="line">
-              <span className="line__inner">Built with a</span>
+              <span className="line__inner">There’s room</span>
             </span>
             <span className="line">
-              <span className="line__inner">hacker mentality.</span>
+              <span className="line__inner">in our orbit.</span>
             </span>
           </h2>
           <p className="lead" data-reveal data-delay="0.1">
@@ -351,10 +328,10 @@ export function Contact() {
         </p>
         <h2 id="contact-title" className="display contact__title" data-reveal="lines">
           <span className="line">
-            <span className="line__inner">Let’s build</span>
+            <span className="line__inner">Let’s put your idea</span>
           </span>
           <span className="line">
-            <span className="line__inner">what’s next.</span>
+            <span className="line__inner">in orbit.</span>
           </span>
         </h2>
         <div className="contact__grid" data-reveal="stagger">
@@ -373,9 +350,9 @@ export function Contact() {
         </div>
         <div className="contact__cta" data-reveal>
           <a className="text-link contact__project" href={CONTACT.projectMailto}>
-            Get in touch <Arrow />
+            Start a project <Arrow />
           </a>
-          <p className="contact__note">Tell us what you are building.</p>
+          <p className="contact__note">Tell us what you are building. We will help it find its orbit.</p>
         </div>
       </div>
       <footer className="footer">

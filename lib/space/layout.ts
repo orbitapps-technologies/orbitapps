@@ -221,14 +221,16 @@ export function buildKeyframes(m: Measure) {
       const out = norm(sub(m, lab));
       const r = Math.max(len(sub(lastMod.pos, lab)), len(sub(v.pos, lab))) + 4;
       const prevAt = servicePanels[i - 1];
-      frames.push(kf((prevAt + at) / 2, add(add(lab, mul(out, r)), [0, 3, 0]), mid(lastMod.target, v.target), bsx, bsy));
+      frames.push(kf((prevAt + at) / 2, add(add(lab, mul(out, r)), [0, 3, 0]), mid(lastMod.target, v.target), 0, bsy));
     }
-    frames.push(kf(at, v.pos, v.target, bsx, bsy));
+    // alternate sides: text left / system right, then text right / system left
+    frames.push(kf(at, v.pos, v.target, i % 2 === 0 ? bsx : -bsx, bsy));
     lastMod = v;
   });
   const buildEnd = s.build.top + s.build.height - vh;
   const lm = lastMod as { pos: Vec3; target: Vec3 } | null;
-  if (lm) frames.push(kf(buildEnd, lm.pos, lm.target, bsx, bsy));
+  const lastSx = servicePanels.length % 2 === 1 ? bsx : -bsx;
+  if (lm) frames.push(kf(buildEnd, lm.pos, lm.target, lastSx, bsy));
 
   // About — the gyroscope
   const g = WORLD.gyro;

@@ -66,7 +66,7 @@ export type SectionId = (typeof SECTIONS)[number]["id"];
 
 const MODULE_LABELS: Record<string, string> = { mobile: "Build", location: "Track", crash: "Protect", upi: "Pay" };
 
-/** "What we build" — each one docks to a module of the space station. */
+/** "What we build" — each capability has its own orbit around the core. */
 export const MODULES = CAPABILITIES.map((c, i) => ({
   id: c.icon,
   code: `MOD-${String(i + 1).padStart(2, "0")}`,

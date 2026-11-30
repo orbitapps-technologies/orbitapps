@@ -3,16 +3,21 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { WORLD } from "@/lib/space/layout";
 import { NOISE, seeded } from "./materials";
 
-/** Graphite galactic band, dust lanes and one distant spiral galaxy, on a sphere that follows the camera. */
+/** The OrbitApps Suns: hero core and the products system. The sky glows warm toward whichever is nearest. */
+const SUNS = [new THREE.Vector3(...WORLD.core), new THREE.Vector3(...WORLD.apps.center)];
+const RISE = new THREE.Vector3(WORLD.sun.x, WORLD.sun.yRisen, WORLD.sun.z);
+
+/** Warm, dark sky: a soft glow toward the Sun and faint dust — no galaxies, no nebulae. */
 export function Nebula({ octaves = 4 }: { octaves?: number }) {
   const ref = useRef<THREE.Mesh>(null);
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
         defines: { OCTAVES: octaves },
-        uniforms: { uIntensity: { value: 0.55 } },
+        uniforms: { uSunDir: { value: new THREE.Vector3(0, 0, -1) }, uGlow: { value: 1 } },
         vertexShader: /* glsl */ `
           varying vec3 vDir;
           void main() {
@@ -21,46 +26,18 @@ export function Nebula({ octaves = 4 }: { octaves?: number }) {
           }
         `,
         fragmentShader: /* glsl */ `
-          uniform float uIntensity;
+          uniform vec3 uSunDir;
+          uniform float uGlow;
           varying vec3 vDir;
           ${NOISE}
           void main() {
             vec3 d = normalize(vDir);
-            vec3 bandN = normalize(vec3(0.42, 1.0, 0.18));
-            float h = dot(d, bandN);
-            float band = exp(-h * h / 0.05);
-            float halo = exp(-h * h / 0.35);
-
-            float n1 = fbm(d * 2.4);
-            float n2 = fbm(d * 5.5 + 3.0);
-            float clouds = smoothstep(-0.25, 0.75, n1);
-
-            vec3 deep = vec3(0.012, 0.012, 0.014);
-            vec3 slate = vec3(0.017, 0.017, 0.018);
-            vec3 teal = vec3(0.009, 0.010, 0.011);
-
-            vec3 col = mix(deep, slate, smoothstep(-0.4, 0.5, n2)) * clouds * band * 1.4;
-            col += teal * smoothstep(0.25, 0.85, n1) * band;
-            col *= 1.0 - smoothstep(0.05, 0.55, n2) * 0.6 * band;
-            col += vec3(0.004, 0.004, 0.005) * halo;
-
-            vec3 gDir = normalize(vec3(-0.6, 0.34, -0.72));
-            float gd = dot(d, gDir);
-            if (gd > 0.97) {
-              vec3 gu = normalize(cross(gDir, vec3(0.0, 1.0, 0.0)));
-              vec3 gv = cross(gu, gDir);
-              vec2 q = vec2(dot(d, gu), dot(d, gv)) / 0.035;
-              float ca = cos(0.6), sa = sin(0.6);
-              q = mat2(ca, -sa, sa, ca) * q;
-              q.y *= 2.6;
-              float r = length(q);
-              float th = atan(q.y, q.x);
-              float arms = 0.5 + 0.5 * cos(2.0 * th - 5.0 * log(r + 0.08));
-              float g = exp(-r * 2.4) * (0.25 + 0.75 * pow(arms, 3.0)) + exp(-r * 14.0) * 1.5;
-              col += vec3(0.36, 0.36, 0.38) * g * 0.14;
-            }
-
-            col *= uIntensity;
+            float toSun = max(dot(d, uSunDir), 0.0);
+            vec3 col = mix(vec3(0.012, 0.024, 0.066), vec3(0.024, 0.044, 0.112), smoothstep(-0.6, 0.8, d.y));
+            col += vec3(0.050, 0.030, 0.012) * pow(toSun, 8.0) * uGlow;
+            col += vec3(0.010, 0.008, 0.010) * pow(toSun, 2.0) * uGlow;
+            float dust = smoothstep(0.15, 0.85, fbm(d * 3.0));
+            col += vec3(0.010, 0.016, 0.034) * dust;
             col += (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
             gl_FragColor = vec4(max(col, 0.0), 1.0);
           }
@@ -72,12 +49,88 @@ export function Nebula({ octaves = 4 }: { octaves?: number }) {
     [octaves],
   );
   useEffect(() => () => material.dispose(), [material]);
-  useFrame(({ camera }) => ref.current?.position.copy(camera.position));
+  const tmp = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera }) => {
+    ref.current?.position.copy(camera.position);
+    let best = RISE;
+    let bd = 140;
+    for (const s of SUNS) {
+      const dd = s.distanceTo(camera.position);
+      if (dd < bd) {
+        bd = dd;
+        best = s;
+      }
+    }
+    const u = material.uniforms;
+    tmp.copy(best).sub(camera.position).normalize();
+    (u.uSunDir.value as THREE.Vector3).lerp(tmp, 0.06).normalize();
+  });
   return (
     <mesh ref={ref} material={material} renderOrder={-100} frustumCulled={false}>
       <sphereGeometry args={[900, 48, 32]} />
     </mesh>
   );
+}
+
+/** A faint astrolabe on the products system's plane: concentric guide circles and radial spokes. */
+export function OrbitGrid() {
+  const center = WORLD.apps.center;
+  const r = useMemo(() => {
+    const pos: number[] = [];
+    const fade: number[] = [];
+    const R0 = 8;
+    const R1 = 90;
+    for (let rad = R0; rad <= R1; rad += 7) {
+      for (let k = 0; k < 192; k++)
+        for (const j of [k, k + 1]) {
+          const a = (j / 192) * Math.PI * 2;
+          pos.push(Math.cos(a) * rad, 0, Math.sin(a) * rad);
+          fade.push(rad / R1);
+        }
+    }
+    for (let k = 0; k < 48; k++) {
+      const a = (k / 48) * Math.PI * 2;
+      const inner = k % 4 === 0 ? R0 : R0 + 14;
+      pos.push(Math.cos(a) * inner, 0, Math.sin(a) * inner, Math.cos(a) * R1, 0, Math.sin(a) * R1);
+      fade.push(inner / R1, 1);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("aFade", new THREE.Float32BufferAttribute(fade, 1));
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uOpacity: { value: 0 } },
+      vertexShader: /* glsl */ `
+        attribute float aFade;
+        varying float vF;
+        void main() { vF = aFade; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uOpacity;
+        varying float vF;
+        void main() {
+          float a = 0.08 * (1.0 - vF * 0.85) * uOpacity;
+          gl_FragColor = vec4(vec3(1.0, 0.78, 0.5) * a, a);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      fog: false,
+    });
+    return { geo, mat };
+  }, []);
+  useEffect(() => () => {
+    r.geo.dispose();
+    r.mat.dispose();
+  }, [r]);
+  // Edge-on the grid reads as stray lines, so it fades in with height above the plane and out with distance.
+  const c = useMemo(() => new THREE.Vector3(...center), [center]);
+  useFrame(({ camera }) => {
+    const h = Math.abs(camera.position.y - c.y);
+    const d = camera.position.distanceTo(c);
+    r.mat.uniforms.uOpacity.value = THREE.MathUtils.smoothstep(h, 2, 10) * (1 - THREE.MathUtils.smoothstep(d, 55, 95));
+  });
+  return <lineSegments position={center} geometry={r.geo} material={r.mat} frustumCulled={false} />;
 }
 
 /** Approximate camera path (z → y), so no star sits right in front of the lens. */
@@ -98,7 +151,7 @@ function pathY(z: number) {
 }
 function starTint(r: () => number): [number, number, number] {
   const t = r();
-  return t < 0.68 ? [1, 1, 1] : t < 0.9 ? [0.78, 0.86, 1] : [1, 0.9, 0.8];
+  return t < 0.6 ? [1, 0.98, 0.95] : t < 0.85 ? [0.82, 0.88, 1] : [1, 0.88, 0.72];
 }
 
 const NEAR_VERT = /* glsl */ `
@@ -247,3 +300,4 @@ export function Stars({ count = 5000, farCount = 2000, reducedMotion = false }: 
     </>
   );
 }
+

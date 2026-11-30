@@ -16,7 +16,7 @@ import { SunRise } from "./SunRise";
 import { Emblem } from "./Emblem";
 import { Lab } from "./Lab";
 import { Ship } from "./Ship";
-import { Nebula, Stars } from "./Sky";
+import { Nebula, OrbitGrid, Stars } from "./Sky";
 
 const HERO_COLORS = APPS.map((a) => a.accent);
 
@@ -33,9 +33,9 @@ function detectTier(): Tier {
 }
 
 const TIERS = {
-  high: { dpr: 1.75, stars: 6500, farStars: 2600, sphereSegments: 64, nebulaOctaves: 5, planetNodes: 1400, pointerParallax: true },
-  medium: { dpr: 1.5, stars: 4000, farStars: 1800, sphereSegments: 48, nebulaOctaves: 4, planetNodes: 900, pointerParallax: true },
-  low: { dpr: 1.35, stars: 2200, farStars: 1100, sphereSegments: 32, nebulaOctaves: 3, planetNodes: 500, pointerParallax: false },
+  high: { dpr: 1.75, stars: 3400, farStars: 1600, sphereSegments: 64, nebulaOctaves: 5, planetNodes: 1400, pointerParallax: true },
+  medium: { dpr: 1.5, stars: 2400, farStars: 1200, sphereSegments: 48, nebulaOctaves: 4, planetNodes: 900, pointerParallax: true },
+  low: { dpr: 1.35, stars: 1300, farStars: 700, sphereSegments: 32, nebulaOctaves: 3, planetNodes: 500, pointerParallax: false },
 } as const;
 
 const reducedQuery = (cb: () => void) => {
@@ -94,10 +94,10 @@ export default function SpaceScene() {
       camera={{ fov: 40, near: 0.1, far: 2200, position: [0, 3.8, 25.6] }}
       eventSource={eventSource}
       eventPrefix="client"
-      onCreated={({ gl }) => gl.setClearColor("#000000", 1)}
+      onCreated={({ gl }) => gl.setClearColor("#040b1e", 1)}
     >
       <PerformanceMonitor flipflops={3} onDecline={() => setDegrade((d) => Math.min(d + 1, 3))} onFallback={() => setDegrade(3)} />
-      <fogExp2 attach="fog" args={["#000000", 0.02]} />
+      <fogExp2 attach="fog" args={["#040b1e", 0.02]} />
       <Lights />
       <Suspense fallback={null}>
         <Studio />
@@ -105,6 +105,7 @@ export default function SpaceScene() {
       <CameraRig parallax={cfg.pointerParallax && !reduced} reducedMotion={reduced} />
       <Nebula octaves={cfg.nebulaOctaves} />
       <Stars count={cfg.stars} farCount={cfg.farStars} reducedMotion={reduced} />
+      <OrbitGrid />
       <Proximity center={WORLD.core} range={120}>
         <HeroSun colors={HERO_COLORS} reducedMotion={reduced} segments={cfg.sphereSegments} />
       </Proximity>
@@ -126,3 +127,4 @@ export default function SpaceScene() {
     </Canvas>
   );
 }
+

@@ -8,10 +8,10 @@ export const SITE = {
   url: "https://www.orbitappstechnologiesllp.com",
 
   // brand copy
-  heroHeadline: "Building products that move the world forward.",
+  heroHeadline: "Products in perfect orbit.",
   heroSupport:
     "OrbitApps is a technology company creating ambitious digital products, connected experiences, and meaningful solutions for the future.",
-  ecosystemLine: "One company. Multiple products. One connected ecosystem.",
+  ecosystemLine: "One company. Multiple products. One connected system.",
 
   // verified
   tagline: "Building Next-Gen Consumer Apps for Bharat.",
@@ -35,7 +35,7 @@ export const SITE = {
     { label: "Ship cadence", value: "Weekly", body: "Short loops from idea to release, so products keep getting better." },
   ],
   careers: {
-    heading: "Built with a hacker mentality.",
+    heading: "There’s room in our orbit.",
     summary:
       "No corporate bureaucracy. We ship fast, own our work end to end, and reward the people who build. A tight-knit core team, building for scale.",
     values: [
@@ -60,27 +60,27 @@ export const SITE = {
 export const CAPABILITIES = [
   {
     icon: "mobile",
-    title: "Consumer apps for Bharat",
-    body: "Products designed around everyday life in India, from the first screen to the payment flow.",
+    title: "Apps made for Bharat",
+    body: "Simple, fast products shaped around how India lives, moves and pays, from the first screen to the last tap.",
     proof: "Our focus since day one",
   },
   {
     icon: "location",
-    title: "Real-time location",
-    body: "Live tracking that stays precise while staying light on battery.",
-    proof: "Shipped in Lookzon",
+    title: "Live location you can trust",
+    body: "Real-time tracking that stays precise and easy on the battery, so families always know everyone is safe.",
+    proof: "Live in Lookzon",
   },
   {
     icon: "crash",
-    title: "Safety and emergency response",
-    body: "Vehicle crash detection that raises an SOS alert the moment it matters.",
-    proof: "Shipped in Lookzon",
+    title: "Safety when it matters most",
+    body: "Crash detection that sends an SOS to the people you choose, the moment it happens.",
+    proof: "Live in Lookzon",
   },
   {
     icon: "upi",
-    title: "Payments and subscriptions",
-    body: "Native UPI AutoPay, so subscribing feels as simple as the rest of the app.",
-    proof: "Shipped in Lookzon",
+    title: "Payments that just work",
+    body: "Native UPI AutoPay, so subscribing takes one tap and every renewal takes none.",
+    proof: "Live in Lookzon",
   },
 ] as const;
 

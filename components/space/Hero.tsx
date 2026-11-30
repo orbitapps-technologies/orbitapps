@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { APPS } from "@/lib/space/data";
 import { goToSection } from "@/lib/space/engine";
 import { useUI } from "@/lib/space/store";
 import { ease, fromTo, onFrame, prefersReducedMotion, setStyle } from "@/lib/space/tween";
 import { SITE } from "@/lib/site";
 import { Arrow } from "./ui";
 
-const LINES = ["Building products", "that move the", "world forward."];
+const LINES = ["Products in", "perfect orbit."];
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -78,7 +77,7 @@ export function Hero() {
         </h1>
         <div className="hero__row">
           <p className="lead hero__copy" data-hero-fade>
-            {SITE.heroSupport} {APPS.length} apps and counting, each one a world in the OrbitApps universe.
+            We build consumer apps for Bharat. Each one moves on its own path, held together by one team, one standard and one core.
           </p>
           <a
             href="#products"
@@ -89,7 +88,7 @@ export function Hero() {
               goToSection("products");
             }}
           >
-            Explore the apps <Arrow />
+            Explore the system <Arrow />
           </a>
         </div>
       </div>
@@ -99,7 +98,7 @@ export function Hero() {
             <i aria-hidden="true" />
             Scroll to explore
           </span>
-          <span className="hero__meta mono">{APPS.map((a) => a.name).join("  /  ")}</span>
+          <span className="hero__meta mono">Built in Bengaluru, for Bharat</span>
         </div>
       </div>
     </section>
