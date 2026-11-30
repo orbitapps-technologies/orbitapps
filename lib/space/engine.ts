@@ -239,7 +239,7 @@ function update() {
   let service = -1;
   modules.forEach((b, i) => {
     const top = b.top - y;
-    if (top < vh * 0.62 && top + b.height > vh * 0.38) service = i;
+    if (top <= vh * 0.5 && top + b.height > vh * 0.5) service = i; // switches half-way, with the camera
   });
 
   ui.set({ section, app, service, scrolled: y > 40 });

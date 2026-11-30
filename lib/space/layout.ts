@@ -206,31 +206,40 @@ export function buildKeyframes(m: Measure) {
   const bsy = portrait ? 0.22 : 0;
   if (lv) frames.push(kf((appsEnd + s.build.top) / 2, add(mid(lv.pos, stPos), [0, 5, 0]), mid(lv.target, stTgt)));
   frames.push(kf(s.build.top, stPos, stTgt, bsx, bsy));
-  const satView = (sat: LabSatellite) => {
-    const out = norm(sub(sat.position, lab));
-    const pos = add(add(sat.position, mul(out, portrait ? 8.5 : 7)), [0, 2.4, 0]);
-    // aim at the satellite itself (a touch above it) so it sits centred in its half of the screen
-    return { pos, target: add(add(sat.position, [0, 0.4, 0]), mul(sub(lab, sat.position), 0.04)) };
+  // Camera always looks at the Sun, from just beside the capability in focus, so the Sun's side of the
+  // screen is decided only by the view offset: text left → Sun right, text right → Sun left.
+  const satView = (sat: LabSatellite, drift = 0) => {
+    const o = sub(sat.position, lab);
+    const a = Math.atan2(o[2], o[0]) + 0.5 + drift;
+    const r = portrait ? 40 : 34; // same distance for every stop, so the Sun keeps one size
+    const pos = add(lab, [Math.cos(a) * r, o[1] * 0.5 + (portrait ? 11 : 9), Math.sin(a) * r]);
+    return { pos, target: add(add(lab, mul(o, 0.22)), [0, 0.2, 0]) };
   };
+  const sideSx = (i: number) => (i % 2 === 0 ? bsx : -bsx);
+  const buildEnd = s.build.top + s.build.height - vh;
   let lastMod: { pos: Vec3; target: Vec3 } | null = null;
   servicePanels.forEach((at, i) => {
     const v = satView(sats[i]);
     if (lastMod && i > 0) {
-      // swing wide around the planet between satellites
+      // the text switches exactly half-way between panels; the camera swings round the Sun at that moment
+      const prevAt = servicePanels[i - 1];
       const m = mid(lastMod.pos, v.pos);
       const out = norm(sub(m, lab));
-      const r = Math.max(len(sub(lastMod.pos, lab)), len(sub(v.pos, lab))) + 4;
-      const prevAt = servicePanels[i - 1];
-      frames.push(kf((prevAt + at) / 2, add(add(lab, mul(out, r)), [0, 3, 0]), mid(lastMod.target, v.target), 0, bsy));
+      const r = Math.max(len(sub(lastMod.pos, lab)), len(sub(v.pos, lab))) + 3;
+      frames.push(kf((prevAt + at) / 2, add(add(lab, mul(out, r)), [0, 2, 0]), mid(lastMod.target, v.target), 0, bsy));
     }
-    // alternate sides: text left / system right, then text right / system left
-    frames.push(kf(at, v.pos, v.target, i % 2 === 0 ? bsx : -bsx, bsy));
-    lastMod = v;
+    // hold on each capability so the Sun sits still on its side while the text is read
+    const holdIn = Math.max(i === 0 ? at : at - vh * 0.3, frames[frames.length - 1].at + 4);
+    const holdOut = Math.min(at + vh * 0.3, i === servicePanels.length - 1 ? buildEnd - 1 : at + vh * 0.3);
+    // a slow drift while holding: keeps the shot alive and never repeats a point (repeated points break the spline)
+    const w = satView(sats[i], 0.08);
+    frames.push(kf(holdIn, v.pos, v.target, sideSx(i), bsy));
+    if (holdOut > holdIn + 4) frames.push(kf(holdOut, w.pos, w.target, sideSx(i), bsy));
+    lastMod = holdOut > holdIn + 4 ? w : v;
   });
-  const buildEnd = s.build.top + s.build.height - vh;
   const lm = lastMod as { pos: Vec3; target: Vec3 } | null;
-  const lastSx = servicePanels.length % 2 === 1 ? bsx : -bsx;
-  if (lm) frames.push(kf(buildEnd, lm.pos, lm.target, lastSx, bsy));
+  const lastAt = frames[frames.length - 1].at;
+  if (lm && buildEnd > lastAt + 4) frames.push(kf(buildEnd, add(lm.pos, [0, 0.6, 0]), lm.target, sideSx(servicePanels.length - 1), bsy));
 
   // About — the gyroscope
   const g = WORLD.gyro;
