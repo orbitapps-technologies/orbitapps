@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
 import * as THREE from "three";
-import { initials, type SpaceApp } from "@/lib/space/data";
+import { AMBIENT_PLANETS, initials, type PlanetVisual, type SpaceApp } from "@/lib/space/data";
 import { goToApp } from "@/lib/space/engine";
 import { appSlots, orbitPoint, orbitTilt, WORLD } from "@/lib/space/layout";
 import { rt, ui, type Vec3 } from "@/lib/space/store";
@@ -100,7 +100,9 @@ function iconMaterial(map: THREE.Texture) {
 
 const inProducts = () => ui.get().section === "products";
 
-function AppPlanet({ app, index, position, light, lite, segments, reducedMotion }: { app: SpaceApp; index: number; position: Vec3; light: Vec3; lite: boolean; segments: number; reducedMotion: boolean }) {
+type PlanetItem = PlanetVisual & { name?: string; logo?: string; interactive: boolean };
+
+function AppPlanet({ app, index, position, light, lite, segments, reducedMotion }: { app: PlanetItem; index: number; position: Vec3; light: Vec3; lite: boolean; segments: number; reducedMotion: boolean }) {
   const body = useRef<THREE.Mesh>(null);
   const icon = useRef<THREE.Mesh>(null);
   const detail = useRef<THREE.Group>(null);
@@ -113,11 +115,11 @@ function AppPlanet({ app, index, position, light, lite, segments, reducedMotion 
   const surface = useMemo(() => `#${new THREE.Color("#26282d").lerp(new THREE.Color(accent), 0.18).getHexString()}`, [accent]);
   const mat = useMemo(() => planetMaterial({ accent, base: surface, seed: index * 0.37 + 0.11, light }), [accent, surface, index, light]);
   const rim = useMemo(() => rimMaterial({ color: accent, intensity: 0.12, edge: 0.45, power: 3.4 }), [accent]);
-  const [tex, setTex] = useState(() => iconTexture({ label: initials(app.name), accent, deep: app.deep }));
-  const iconMat = useMemo(() => iconMaterial(tex), [tex]);
+  const [tex, setTex] = useState(() => (app.interactive ? iconTexture({ label: initials(app.name ?? ""), accent, deep: app.deep }) : null));
+  const iconMat = useMemo(() => (tex ? iconMaterial(tex) : null), [tex]);
 
   useEffect(() => {
-    if (!app.logo) return;
+    if (!app.interactive || !app.logo) return;
     let dead = false;
     loadImage(app.logo)
       .then((img) => !dead && setTex(iconTexture({ image: img, label: "", accent, deep: app.deep })))
@@ -125,30 +127,31 @@ function AppPlanet({ app, index, position, light, lite, segments, reducedMotion 
     return () => {
       dead = true;
     };
-  }, [app.logo, accent, app.deep]);
-  useEffect(() => () => tex.dispose(), [tex]);
-  useEffect(() => () => iconMat.dispose(), [iconMat]);
+  }, [app.interactive, app.logo, accent, app.deep]);
+  useEffect(() => () => tex?.dispose(), [tex]);
+  useEffect(() => () => iconMat?.dispose(), [iconMat]);
   useEffect(() => () => {
     mat.dispose();
     rim.dispose();
   }, [mat, rim]);
   useEffect(() => {
+    if (!app.interactive) return;
     document.body.style.cursor = hover ? "pointer" : "";
     return () => {
       document.body.style.cursor = "";
     };
-  }, [hover]);
+  }, [app.interactive, hover]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 1 / 20);
     if (hover && !inProducts()) setHover(false);
     const active = ui.get().app;
     const goal = active === index ? 1 : active === -1 ? 0.45 : 0.18;
-    focus.current = damp(focus.current, hover ? Math.max(goal, 0.7) : goal, 3, dt);
+    focus.current = damp(focus.current, app.interactive && hover ? Math.max(goal, 0.7) : goal, 3, dt);
     const f = focus.current;
     mat.uniforms.uFocus.value = f;
     rim.uniforms.uIntensity.value = 0.06 + f * 0.2;
-    iconMat.uniforms.uOpacity.value = 0.55 + f * 0.45;
+    if (iconMat) iconMat.uniforms.uOpacity.value = 0.55 + f * 0.45;
     icon.current?.scale.setScalar(0.78 + f * 0.17);
     detail.current?.scale.setScalar(0.85 + f * 0.15);
     if (halo.current) (halo.current.material as THREE.SpriteMaterial).opacity = f * f * 0.045;
@@ -156,7 +159,7 @@ function AppPlanet({ app, index, position, light, lite, segments, reducedMotion 
   });
 
   const onClick = (e: ThreeEvent<MouseEvent>) => {
-    if (!inProducts()) return;
+    if (!app.interactive || !inProducts()) return;
     e.stopPropagation();
     goToApp(index);
   };
@@ -166,13 +169,17 @@ function AppPlanet({ app, index, position, light, lite, segments, reducedMotion 
       <mesh
         ref={body}
         material={mat}
-        onClick={onClick}
-        onPointerOver={(e) => {
-          if (!inProducts()) return;
-          e.stopPropagation();
-          setHover(true);
-        }}
-        onPointerOut={() => setHover(false)}
+        onClick={app.interactive ? onClick : undefined}
+        onPointerOver={
+          app.interactive
+            ? (e) => {
+                if (!inProducts()) return;
+                e.stopPropagation();
+                setHover(true);
+              }
+            : undefined
+        }
+        onPointerOut={app.interactive ? () => setHover(false) : undefined}
       >
         <sphereGeometry args={[PLANET_R, segments, Math.round(segments * 0.75)]} />
       </mesh>
@@ -185,15 +192,19 @@ function AppPlanet({ app, index, position, light, lite, segments, reducedMotion 
       <sprite ref={halo} scale={22} renderOrder={-2}>
         <spriteMaterial map={glowTexture()} color={accent} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} />
       </sprite>
-      <mesh position={[0, 1.5, 0]}>
-        <cylinderGeometry args={[0.004, 0.004, 0.46, 6, 1, true]} />
-        <meshBasicMaterial color="#c9ccd2" transparent opacity={0.45} depthWrite={false} />
-      </mesh>
-      <Billboard position={[0, 2.28, 0]}>
-        <mesh ref={icon} material={iconMat} renderOrder={5}>
-          <planeGeometry args={[1.2, 1.2]} />
-        </mesh>
-      </Billboard>
+      {app.interactive && iconMat && (
+        <>
+          <mesh position={[0, 1.5, 0]}>
+            <cylinderGeometry args={[0.004, 0.004, 0.46, 6, 1, true]} />
+            <meshBasicMaterial color="#c9ccd2" transparent opacity={0.45} depthWrite={false} />
+          </mesh>
+          <Billboard position={[0, 2.28, 0]}>
+            <mesh ref={icon} material={iconMat} renderOrder={5}>
+              <planeGeometry args={[1.2, 1.2]} />
+            </mesh>
+          </Billboard>
+        </>
+      )}
     </group>
   );
 }
@@ -209,7 +220,7 @@ type Slots = ReturnType<typeof appSlots>;
 const tint = (accent: string) => new THREE.Color("#dfe1e6").lerp(new THREE.Color(accent), 0.85);
 
 /** Thin concentric rings, as in the reference. The focused one brightens and takes the product's colour. */
-function useOrbitLines(apps: SpaceApp[], slots: Slots) {
+function useOrbitLines(apps: PlanetVisual[], slots: Slots) {
   return useMemo(() => {
     const pos: number[] = [];
     const orbit: number[] = [];
@@ -262,7 +273,7 @@ function useOrbitLines(apps: SpaceApp[], slots: Slots) {
 }
 
 /** A glowing wake behind each planet along its orbit. */
-function useOrbitTrails(apps: SpaceApp[], slots: Slots) {
+function useOrbitTrails(apps: PlanetVisual[], slots: Slots) {
   return useMemo(() => {
     const pos: number[] = [];
     const t: number[] = [];
@@ -393,9 +404,16 @@ export function AppWorlds({ apps, lite = false, segments = 64, reducedMotion = f
   const center = WORLD.apps.center;
   const root = useRef<THREE.Group>(null);
   const orbitsRef = useRef<THREE.Group>(null);
-  const slots = useMemo(() => appSlots(apps.length), [apps.length]);
-  const orbits = useOrbitLines(apps, slots);
-  const trails = useOrbitTrails(apps, slots);
+  const worlds = useMemo<PlanetItem[]>(
+    () => [
+      ...apps.map((a) => ({ id: a.id, accent: a.accent, accent2: a.accent2, deep: a.deep, theme: a.theme, name: a.name, logo: a.logo, interactive: true })),
+      ...AMBIENT_PLANETS.map((p) => ({ ...p, interactive: false })),
+    ],
+    [apps],
+  );
+  const slots = useMemo(() => appSlots(worlds.length), [worlds.length]);
+  const orbits = useOrbitLines(worlds, slots);
+  const trails = useOrbitTrails(worlds, slots);
   const runners = useOrbitRunners(slots, reducedMotion);
   const local = useMemo(() => slots.map(({ position: p }) => [p[0] - center[0], p[1] - center[1], p[2] - center[2]] as Vec3), [slots, center]);
   const tmp = useMemo(() => ({ c: new THREE.Vector3(), e: new THREE.Vector3(), right: new THREE.Vector3() }), []);
@@ -457,7 +475,7 @@ export function AppWorlds({ apps, lite = false, segments = 64, reducedMotion = f
         <lineSegments geometry={orbits.geo} material={orbits.material} />
         <points geometry={runners.geo} material={runners.material} frustumCulled={false} />
       </group>
-      {apps.map((app, i) => (
+      {worlds.map((app, i) => (
         <AppPlanet key={app.id} app={app} index={i} position={local[i]} light={center} lite={lite} segments={segments} reducedMotion={reducedMotion} />
       ))}
     </group>

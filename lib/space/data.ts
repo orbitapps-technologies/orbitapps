@@ -52,6 +52,28 @@ function toSpaceApp(p: Product, i: number): SpaceApp {
 
 export const APPS: SpaceApp[] = PRODUCTS.map(toSpaceApp);
 
+export interface PlanetVisual {
+  id: string;
+  accent: string;
+  accent2?: string;
+  deep: string;
+  theme: WorldTheme;
+}
+
+/** Remaining planets in the 3D universe (visual-only, no app data or scroll stop). */
+export const AMBIENT_PLANETS: PlanetVisual[] = [
+  { id: "ambient-1", accent: "#10B981", accent2: "#6EE7B7", deep: "#064E3B", theme: "financial" },
+  { id: "ambient-2", accent: "#8B5CF6", accent2: "#C4B5FD", deep: "#2E1065", theme: "celestial" },
+  { id: "ambient-3", accent: "#06B6D4", accent2: "#67E8F9", deep: "#164E63", theme: "network" },
+  { id: "ambient-4", accent: "#F43F5E", accent2: "#FDA4AF", deep: "#881337", theme: "audio" },
+  { id: "ambient-5", accent: "#F59E0B", accent2: "#FCD34D", deep: "#78350F", theme: "financial" },
+  { id: "ambient-6", accent: "#D946EF", accent2: "#F0ABFC", deep: "#701A75", theme: "audio" },
+  { id: "ambient-7", accent: "#6366F1", accent2: "#A5B4FC", deep: "#1E1B4B", theme: "network" },
+  { id: "ambient-8", accent: "#84CC16", accent2: "#BEF264", deep: "#365314", theme: "celestial" },
+];
+
+export const TOTAL_PLANETS = APPS.length + AMBIENT_PLANETS.length;
+
 /** Navigation. `camera` sections each get their own stretch of the 3D flight. */
 export const SECTIONS = [
   { id: "home", label: "Home" },

@@ -1,3 +1,4 @@
+import { TOTAL_PLANETS } from "./data";
 import type { Keyframe, Vec3 } from "./store";
 
 /** Where everything sits in the 3D universe. The camera flies from one landmark to the next. */
@@ -11,7 +12,7 @@ export const WORLD = {
 };
 
 /** Scroll distance (in viewport heights) spent at each app. */
-export const APP_STEP_VH = 1.25;
+export const APP_STEP_VH = 1.0;
 
 /** Orbits spread out with distance from the Sun — inner ones close together, outer ones far apart. */
 export const orbitRadius = (slot: number) => 4.6 + slot * 2.0 + slot * slot * 0.08;
@@ -159,7 +160,7 @@ export function buildKeyframes(m: Measure) {
 
   // Products — overview of the system, then one planet per stop
   const c = WORLD.apps.center;
-  const slots = appSlots(m.appCount);
+  const slots = appSlots(Math.max(m.appCount, TOTAL_PLANETS));
   const outer = Math.max(...slots.map((x) => x.radius), 1);
   const overPos: Vec3 = portrait ? [c[0], c[1] + outer * 1.5, c[2] + outer * 2.9] : [c[0] + outer * 0.1, c[1] + outer * 1.2, c[2] + outer * 2.35];
   const overTgt: Vec3 = [c[0], c[1] - 1, c[2]];
@@ -173,7 +174,7 @@ export function buildKeyframes(m: Measure) {
   const asy = portrait ? 0.2 : 0.06;
   let prev: AppSlot | null = null;
   let lastView: { pos: Vec3; target: Vec3 } | null = null;
-  slots.forEach((slot, i) => {
+  slots.slice(0, m.appCount).forEach((slot, i) => {
     const v = appView(slot, portrait);
     const at = s.products.top + vh + i * step;
     if (prev) {

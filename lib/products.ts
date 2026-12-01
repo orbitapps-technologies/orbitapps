@@ -9,7 +9,7 @@
  * SHOW_DEMO_APPS = false, before going live.
  */
 
-export const SHOW_DEMO_APPS = true;
+export const SHOW_DEMO_APPS = false;
 
 /** Look of the app's world in the 3D universe (detail layer around its planet). */
 export type WorldTheme = "celestial" | "sacred" | "financial" | "audio" | "network";
@@ -79,6 +79,22 @@ const LOOKZON: Product = {
   theme: "network",
 };
 
+const YAYLO: Product = {
+  id: "yaylo",
+  name: "Yaylo",
+  status: "Live",
+  tags: ["Consumer app"],
+  category: "Consumer app",
+  playStore: "https://play.google.com/store/apps/details?id=com.orbitappstechnologies.yaylo_app",
+  summary: "Consumer experience by OrbitApps Technologies.",
+  description: "yaylo.app — more details and updates coming soon.",
+  website: { label: "Visit yaylo.app", href: "https://yaylo.app" },
+  links: [{ label: "Visit yaylo.app", href: "https://yaylo.app" }],
+  features: [],
+  identity: { accent: "#F97316", glow: "#FDBA74", deep: "#7C2D12" },
+  theme: "sacred",
+};
+
 const demo = (
   id: string,
   name: string,
@@ -118,7 +134,7 @@ const DEMO_APPS: Product[] = [
   demo("kheti", "Kheti", ["Agriculture", "Advisory"], "Weather, mandi prices and crop advice for farmers, in their language.", "#84CC16", "#BEF264", "#365314", 56000, "celestial"),
 ];
 
-export const PRODUCTS: Product[] = [LOOKZON, ...(SHOW_DEMO_APPS ? DEMO_APPS : [])];
+export const PRODUCTS: Product[] = [LOOKZON, YAYLO, ...(SHOW_DEMO_APPS ? DEMO_APPS : [])];
 
 /** No longer used for layout; kept for compatibility. */
 export const OPEN_ORBITS = 0;

@@ -104,6 +104,18 @@ function AppPanel({ app }: { app: SpaceApp }) {
           </span>
           <Arrow direction="up-right" />
         </a>
+      ) : app.cta.href.startsWith("http") ? (
+        <a
+          className="btn app-panel__cta"
+          data-card-item
+          href={app.cta.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${app.cta.label} (opens in a new tab)`}
+        >
+          <span className="app-panel__cta-label">{app.cta.label}</span>
+          <Arrow direction="up-right" />
+        </a>
       ) : (
         <span className="btn app-panel__cta is-pending" data-card-item aria-disabled="true" title="Google Play link coming soon">
           <span className="app-panel__cta-label">
