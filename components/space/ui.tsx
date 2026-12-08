@@ -6,11 +6,8 @@ import { from, prefersReducedMotion, setStyle, ease } from "@/lib/space/tween";
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`logo ${className}`}>
-      <svg className="logo__mark" viewBox="0 0 32 32" aria-hidden="true">
-        <ellipse cx="16" cy="16" rx="13" ry="4.6" transform="rotate(-24 16 16)" fill="none" stroke="currentColor" strokeWidth="1.3" opacity=".55" />
-        <circle cx="16" cy="16" r="6" fill="#000" stroke="currentColor" strokeWidth="1.7" />
-        <circle cx="26.3" cy="9.6" r="1.9" fill="currentColor" />
-      </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="logo__mark" src="/orbitapps-mark.png" alt="" width={30} height={30} />
       <span className="logo__word">
         <span className="logo__space">OrbitApps</span>
         <span className="logo__tech">Technologies</span>

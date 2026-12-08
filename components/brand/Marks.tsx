@@ -1,14 +1,11 @@
 import { cn } from "@/lib/utils";
 import type { Product } from "@/lib/products";
 
-/** OrbitApps mark: a ringed planet, drawn in one weight. */
+/** OrbitApps mark from the official brand logo. */
 export function OrbitMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={cn("size-7", className)} fill="none" aria-hidden>
-      <circle cx="15" cy="17" r="7" stroke="currentColor" strokeWidth="1.8" />
-      <ellipse cx="15" cy="17" rx="13" ry="4.6" transform="rotate(-24 15 17)" stroke="currentColor" strokeWidth="1.8" />
-      <circle cx="27" cy="6" r="2.2" fill="currentColor" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/orbitapps-mark.png" alt="" width={32} height={32} className={cn("size-7 object-contain", className)} />
   );
 }
 

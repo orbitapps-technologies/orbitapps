@@ -115,7 +115,7 @@ main { z-index: 2; position: relative; }
 /* Logo + nav                                                        */
 /* ---------------------------------------------------------------- */
 .logo { color: var(--c-text); align-items: center; gap: 12px; display: inline-flex; }
-.logo__mark { flex: none; width: 30px; height: 30px; }
+.logo__mark { flex: none; width: 32px; height: 32px; object-fit: contain; }
 .logo__word { font-family: var(--f-display); text-transform: uppercase; align-items: baseline; gap: 0.5em; line-height: 1; display: inline-flex; }
 .logo__space { letter-spacing: 0.02em; font-size: 0.98rem; font-weight: 800; font-stretch: 125%; font-variation-settings: "wdth" 125; }
 .logo__tech { letter-spacing: 0.32em; color: var(--c-text-2); font-size: 0.62rem; font-weight: 400; font-stretch: 100%; font-variation-settings: "wdth" 100; }
