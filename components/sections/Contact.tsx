@@ -88,7 +88,7 @@ export function Contact() {
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {SITE.legal.map((l) => (
               <li key={l.href}>
-                <a href={l.href} target="_blank" rel="noopener noreferrer" className="label-mono !text-[0.62rem] transition hover:text-white">
+                <a href={l.href} className="label-mono !text-[0.62rem] transition hover:text-white">
                   {l.label}
                 </a>
               </li>

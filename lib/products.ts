@@ -67,7 +67,7 @@ const LOOKZON: Product = {
     "India's premier family safety and tracking application, featuring real-time location tracking, vehicle crash detection, and UPI AutoPay integration.",
   screenshots: ["https://www.orbitappstechnologiesllp.com/images/lookzon-mockup.png"],
   links: [
-    { label: "Contact Lookzon support", href: "mailto:lookzonsupport@gmail.com" },
+    { label: "Contact Lookzon support", href: "mailto:support@orbitappstechnologiesllp.com" },
     { label: "Privacy policy", href: "https://www.orbitappstechnologiesllp.com/privacy-policy" },
   ],
   features: [

@@ -19,7 +19,7 @@ export const SITE = {
   description:
     "A lean, fast-moving tech company focused on solving real-world problems with robust technology and seamless user experiences.",
   location: "Engineered in Bengaluru, India",
-  email: "lookzonsupport@gmail.com",
+  email: "support@orbitappstechnologiesllp.com",
   address: {
     lines: [
       "ASPIRE COWORKS, No. 472/7, Balaji Arcade",
@@ -46,9 +46,11 @@ export const SITE = {
     roles: ["Flutter", "Video Creators"],
   },
   legal: [
-    { label: "Privacy policy", href: "https://www.orbitappstechnologiesllp.com/privacy-policy" },
-    { label: "Terms of service", href: "https://www.orbitappstechnologiesllp.com/terms-of-service" },
-    { label: "Refund & cancellation", href: "https://www.orbitappstechnologiesllp.com/refund-policy" },
+    { label: "Privacy policy", href: "/privacy-policy" },
+    { label: "Terms of service", href: "/terms-of-service" },
+    { label: "Refund & cancellation", href: "/refund-policy" },
+    { label: "Shipping & delivery", href: "/shipping-policy" },
+    { label: "Contact us", href: "/contact-us" },
   ],
   copyrightYear: 2026,
 } as const;

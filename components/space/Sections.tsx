@@ -377,7 +377,7 @@ export function Contact() {
           </p>
           <nav className="footer__legal mono" aria-label="Legal">
             {SITE.legal.map((l) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
+              <a key={l.href} href={l.href}>
                 {l.label}
               </a>
             ))}
