@@ -61,11 +61,12 @@ const LOOKZON: Product = {
   status: "Live",
   tags: ["Family safety", "Location", "SOS"],
   category: "Family safety",
-  playStore: "", // TODO: add the Lookzon Google Play link
+  playStore: "https://play.google.com/store/apps/details?id=com.lookzon.app",
   summary: "Family safety and tracking, built for India.",
   description:
     "India's premier family safety and tracking application, featuring real-time location tracking, vehicle crash detection, and UPI AutoPay integration.",
   screenshots: ["https://www.orbitappstechnologiesllp.com/images/lookzon-mockup.png"],
+  stat: { value: 1000000, suffix: "+", label: "Users" },
   links: [
     { label: "Contact Lookzon support", href: "mailto:support@orbitappstechnologiesllp.com" },
     { label: "Privacy policy", href: "https://www.orbitappstechnologiesllp.com/privacy-policy" },
