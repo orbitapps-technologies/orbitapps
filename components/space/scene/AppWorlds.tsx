@@ -151,8 +151,8 @@ function AppPlanet({ app, index, position, light, lite, segments, reducedMotion 
     const f = focus.current;
     mat.uniforms.uFocus.value = f;
     rim.uniforms.uIntensity.value = 0.06 + f * 0.2;
-    if (iconMat) iconMat.uniforms.uOpacity.value = 0.55 + f * 0.45;
-    icon.current?.scale.setScalar(0.78 + f * 0.17);
+    if (iconMat) iconMat.uniforms.uOpacity.value = 0.78 + f * 0.22;
+    icon.current?.scale.setScalar(0.84 + f * 0.16);
     detail.current?.scale.setScalar(0.85 + f * 0.15);
     if (halo.current) (halo.current.material as THREE.SpriteMaterial).opacity = f * f * 0.045;
     if (body.current) body.current.rotation.y += dt * (reducedMotion ? 0.01 : 0.08);
@@ -198,9 +198,9 @@ function AppPlanet({ app, index, position, light, lite, segments, reducedMotion 
             <cylinderGeometry args={[0.004, 0.004, 0.46, 6, 1, true]} />
             <meshBasicMaterial color="#c9ccd2" transparent opacity={0.45} depthWrite={false} />
           </mesh>
-          <Billboard position={[0, 2.28, 0]}>
+          <Billboard position={[0, 2.45, 0]}>
             <mesh ref={icon} material={iconMat} renderOrder={5}>
-              <planeGeometry args={[1.2, 1.2]} />
+              <planeGeometry args={[1.55, 1.55]} />
             </mesh>
           </Billboard>
         </>

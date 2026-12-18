@@ -42,7 +42,7 @@ function AppPanel({ app }: { app: SpaceApp }) {
       <div className="app-panel__title" data-card-item>
         {app.logo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="app-panel__icon" src={app.logo} alt={`${app.name} app icon`} width={52} height={52} />
+          <img className="app-panel__icon" src={app.logo} alt={`${app.name} app icon`} width={68} height={68} />
         ) : (
           <span className="app-panel__icon is-generated" style={{ background: `linear-gradient(145deg, ${app.accent}, ${app.deep})` }} aria-hidden="true">
             {initials(app.name)}
@@ -90,40 +90,41 @@ function AppPanel({ app }: { app: SpaceApp }) {
           ))}
         </ul>
       )}
-      {hasLink ? (
-        <a
-          className="btn app-panel__cta"
-          data-card-item
-          href={app.playStore}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`View ${app.name} on Google Play (opens in a new tab)`}
-        >
-          <span className="app-panel__cta-label">
-            <PlayIcon /> View on Google Play
+      <div className="app-panel__actions" data-card-item>
+        {hasLink ? (
+          <a
+            className="btn app-panel__cta"
+            href={app.playStore}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`View ${app.name} on Google Play (opens in a new tab)`}
+          >
+            <span className="app-panel__cta-label">
+              <PlayIcon /> View on Google Play
+            </span>
+            <Arrow direction="up-right" />
+          </a>
+        ) : (
+          <span className="btn app-panel__cta is-pending" aria-disabled="true" title="Google Play link coming soon">
+            <span className="app-panel__cta-label">
+              <PlayIcon /> View on Google Play
+            </span>
+            <span className="app-panel__soon">Soon</span>
           </span>
-          <Arrow direction="up-right" />
-        </a>
-      ) : app.cta.href.startsWith("http") ? (
-        <a
-          className="btn app-panel__cta"
-          data-card-item
-          href={app.cta.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${app.cta.label} (opens in a new tab)`}
-        >
-          <span className="app-panel__cta-label">{app.cta.label}</span>
-          <Arrow direction="up-right" />
-        </a>
-      ) : (
-        <span className="btn app-panel__cta is-pending" data-card-item aria-disabled="true" title="Google Play link coming soon">
-          <span className="app-panel__cta-label">
-            <PlayIcon /> View on Google Play
-          </span>
-          <span className="app-panel__soon">Soon</span>
-        </span>
-      )}
+        )}
+        {app.cta.href.startsWith("http") && (
+          <a
+            className="btn app-panel__cta"
+            href={app.cta.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${app.cta.label} (opens in a new tab)`}
+          >
+            <span className="app-panel__cta-label">{app.cta.label}</span>
+            <Arrow direction="up-right" />
+          </a>
+        )}
+      </div>
     </article>
   );
 }

@@ -78,6 +78,12 @@ export function iconTexture({ image, label, accent, deep }: { image?: HTMLImageE
     const w = image.width * s;
     const h = image.height * s;
     ctx.drawImage(image, 256 - w / 2, 256 - h / 2, w, h);
+    const sheen = ctx.createLinearGradient(inset, inset, inset + size * 0.65, inset + size * 0.65);
+    sheen.addColorStop(0, "rgba(255,255,255,0.24)");
+    sheen.addColorStop(0.55, "rgba(255,255,255,0.04)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(inset, inset, size, size);
   } else {
     const g = ctx.createLinearGradient(0, 0, 512, 512);
     g.addColorStop(0, accent);
@@ -97,8 +103,8 @@ export function iconTexture({ image, label, accent, deep }: { image?: HTMLImageE
   }
   ctx.restore();
   roundRect(ctx, inset + 1, inset + 1, size - 2, r);
-  ctx.strokeStyle = "rgba(255,255,255,0.18)";
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(255,255,255,0.34)";
+  ctx.lineWidth = 3;
   ctx.stroke();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
